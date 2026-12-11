@@ -1,7 +1,7 @@
-# rcb — Claude Code Remote Control „do batohu“
-# Použití: v repu spusť `rcb` (volitelně `rcb "název session"`).
-#          `rcb --resume` = pokračovat ve starším chatu.
-# Hranice baterie: RCB_MIN_BATT=20 rcb   (výchozí 15 %)
+# rcb — Claude Code Remote Control "for the backpack"
+# Usage: run `rcb` inside a repo (optionally `rcb "session name"`).
+#        `rcb --resume` = continue an older chat.
+# Battery threshold: RCB_MIN_BATT=20 rcb   (default 15 %)
 
 rcb() {
   emulate -L zsh
@@ -35,15 +35,15 @@ rcb() {
 
   command -v claude >/dev/null || { print -u2 "✗ claude není v PATH"; return 1 }
 
-  # Internet (hotspot) – jen varování
+  # Internet (hotspot) – warning only
   curl -s -m 4 -o /dev/null https://claude.ai \
     || print -u2 "⚠ Nevidím internet – zapni hotspot, jinak se session po ~10 min odpojí."
 
   print "→ Vypínám uspávání (i při zavřeném víku)…"
   sudo pmset -a disablesleep 1 || return 1
 
-  # Hlídač: drží sudo naživu a při nízké baterii vrátí uspávání,
-  # takže se Mac v batohu uspí a nevybije se do nuly.
+  # Watcher: keeps sudo alive and re-enables sleep on low battery,
+  # so the Mac in the backpack goes to sleep instead of draining to zero.
   (
     while sleep 60; do
       sudo -n -v 2>/dev/null
@@ -60,7 +60,7 @@ rcb() {
   ) &!
   local watcher=$!
 
-  # Po ukončení (i Ctrl-C) vše vrátit
+  # Restore everything on exit (including Ctrl-C)
   trap "kill $watcher 2>/dev/null; sudo pmset -a disablesleep 0; print '→ Uspávání zase zapnuto.'" EXIT
 
   if [[ $mode == resume ]]; then
